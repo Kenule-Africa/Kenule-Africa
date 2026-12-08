@@ -38,23 +38,18 @@ export default function OraviaHeroSection({ deyPayHref = null }: { deyPayHref?: 
       {/* HERO SECTION: copy on the left, the 3D Africa (fixed background) left open on the right. */}
       <section className="relative z-10 mx-auto flex min-h-[88vh] w-full max-w-7xl items-center px-4 pt-28 pb-16 sm:px-8 sm:pt-36 sm:pb-24 lg:px-0">
         <div className="relative z-10 w-full max-w-2xl">
-          <p className="hero-reveal inline-flex items-center gap-2.5 rounded-full border border-[#EAEAEA] bg-white/80 py-1.5 pr-4 pl-2.5 text-xs font-medium whitespace-nowrap text-[#555555] backdrop-blur-sm">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#f0b90b]" aria-hidden="true" />
-            Technology company · Jos, Nigeria
-          </p>
-
           <h1
-            className="hero-reveal mt-7 font-sans text-[2.75rem] leading-[0.98] font-semibold tracking-tighter text-[#111111] sm:mt-8 sm:text-7xl lg:text-[5.5rem]"
-            style={{ animationDelay: "90ms" }}
+            className="hero-reveal font-sans text-[3rem] leading-[0.95] font-semibold tracking-[-0.055em] text-[#111111] min-[400px]:text-[3.4rem] sm:text-[5rem] lg:text-[6.25rem]"
+            style={{ animationDelay: "60ms" }}
           >
             African Reality.
             <br />
-            <span className="text-[#8a8a8a]">Engineered.</span>
+            <span className="font-[family-name:var(--font-serif)] font-normal tracking-[-0.03em] text-[#7a7a7a] italic">Engineered.</span>
           </h1>
 
           <p
-            className="hero-reveal mt-6 max-w-md text-base leading-relaxed text-[#555555] sm:mt-8 sm:text-lg"
-            style={{ animationDelay: "180ms" }}
+            className="hero-reveal mt-7 max-w-[26rem] text-[1.05rem] leading-relaxed text-[#555555] sm:mt-9 sm:text-xl"
+            style={{ animationDelay: "160ms" }}
           >
             We build the products, platforms and talent that move Africa forward.
           </p>
@@ -80,21 +75,17 @@ export default function OraviaHeroSection({ deyPayHref = null }: { deyPayHref?: 
             </a>
           </div>
 
-          <dl
-            className="hero-reveal mt-14 flex max-w-md flex-wrap gap-x-10 gap-y-4 border-t border-[#E6E6E6] pt-6 sm:mt-16"
+          <p
+            className="hero-reveal mt-14 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-[11px] tracking-[0.14em] text-[#888888] uppercase sm:mt-16"
             style={{ animationDelay: "340ms" }}
           >
-            {[
-              ["Based in", "Jos, Nigeria"],
-              ["Building", "Fintech · Talent"],
-              ["RC", "8380017"],
-            ].map(([label, value]) => (
-              <div key={label}>
-                <dt className="font-mono text-[10px] tracking-[0.16em] whitespace-nowrap text-[#888888] uppercase">{label}</dt>
-                <dd className="mt-1.5 text-sm font-semibold tracking-tight whitespace-nowrap text-[#111111] sm:text-base">{value}</dd>
-              </div>
+            {["Jos, Nigeria", "Fintech", "Talent", "Ecosystems"].map((item, index) => (
+              <span key={item} className="flex items-center gap-3 whitespace-nowrap">
+                {index > 0 && <span aria-hidden="true" className="h-1 w-1 rounded-full bg-[#f0b90b]" />}
+                {item}
+              </span>
             ))}
-          </dl>
+          </p>
         </div>
       </section>
 
