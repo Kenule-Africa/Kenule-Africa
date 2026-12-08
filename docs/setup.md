@@ -51,8 +51,9 @@ Copy `.env.example` to `.env` and fill in the values. `.env` is git-ignored; nev
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | The first administrator, created by `admin:seed` |
 | `ADMIN_SESSION_SECRET` | At least 32 random bytes; signs admin session cookies |
 | `APP_ORIGIN` | Optional. The site's exact origin when deployed behind a proxy |
+| `DEYPAY` | `enabled` turns on the DeyPay showcase at `/deypay-waitlist`, its navigation links and its sitemap entry. Any other value, empty or unset means disabled (the route returns 404). Pages are built statically, so restart `npm run dev` locally or redeploy in production after changing it. |
 
-None of these may use the `NEXT_PUBLIC_` prefix: they are server-side secrets.
+None of these may use the `NEXT_PUBLIC_` prefix: they are server-side values (secrets, or in the case of `DEYPAY`, a flag read only on the server).
 
 ## Database
 
@@ -74,9 +75,10 @@ The seed script hashes the password with bcrypt (cost 12) and never overwrites a
 ## Project structure
 
 ```text
-src/app/                 Routes: /, /legitlab-academy, /tomorrow, /shoutout, /admin, /api
-src/components/          Shared and page-specific components (shoutout/, legitlab/, sections/, nav/, 3d/)
-src/data/                Page content kept out of components (legitlab.ts, shoutout.ts)
+src/app/                 Routes: /, /legitlab-academy, /tomorrow, /shoutout, /deypay-waitlist, /admin, /api
+src/components/          Shared and page-specific components (shoutout/, deypay/, legitlab/, sections/, nav/, 3d/)
+src/lib/                 Server-side helpers, including feature flags (features.ts)
+src/data/                Page content kept out of components (legitlab.ts, shoutout.ts, deypay.ts)
 backend/                 Server-only code: Supabase client, sessions, rate limiting, services, migrations, scripts
 public/assets/           Images and logos
 docs/                    Project documentation
@@ -86,6 +88,7 @@ docs/                    Project documentation
 
 - **ShoutOut calls to action:** set `creatorApplicationUrl` and `campaignRequestUrl` in `src/data/shoutout.ts`. While empty, the buttons show an honest "Soon" state instead of a dead link. Contact details and social links for ShoutOut are in the same file.
 - **LegitLab Academy:** tracks, FAQs and the application link are in `src/data/legitlab.ts`.
+- **DeyPay showcase:** all copy and the illustrative phone screens are in `src/data/deypay.ts`. Keep it to capabilities in the DeyPay functional requirements; see `docs/DEYPAY_WAITLIST_PROGRESS.md`.
 
 ## Conventions
 

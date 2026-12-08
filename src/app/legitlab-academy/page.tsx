@@ -13,6 +13,7 @@ import {
 import AcademyHeader from "@/components/legitlab/AcademyHeader";
 import TrackVisual from "@/components/legitlab/TrackVisual";
 import { applicationUrl, contactUrl, faqs, tracks } from "@/data/legitlab";
+import { deyPayHref } from "@/lib/features";
 import "./academy.css";
 
 export const metadata: Metadata = {
@@ -61,7 +62,7 @@ export default function AcademyPage() {
       <a className="academy-skip" href="#academy-content">
         Skip to content
       </a>
-      <AcademyHeader />
+      <AcademyHeader deyPayHref={deyPayHref()} />
       <main id="academy-content">
         <section className="academy-shell academy-hero">
           <div className="hero-copy">

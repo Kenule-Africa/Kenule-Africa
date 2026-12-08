@@ -25,12 +25,14 @@ Kenule Africa brings fintech infrastructure, free digital skills education, regi
 | `/legitlab-academy` | LegitLab Academy's learning tracks, programme details and application. |
 | `/tomorrow` | The TOMORROW experience and its waitlist. |
 | `/shoutout` | The ShoutOut agency homepage. |
+| `/deypay-waitlist` | The DeyPay product showcase and waitlist. Only live when `DEYPAY=enabled`; otherwise it returns 404. |
 | `/admin` | Private administration for the TOMORROW waitlist. |
 
 ## Documentation
 
 - [Development setup](docs/setup.md): running the project locally, environment variables, database and deployment.
 - [ShoutOut progress](docs/SHOUTOUT-PROGRESS.md): how the ShoutOut page was built and what is still open.
+- [DeyPay showcase progress](docs/DEYPAY_WAITLIST_PROGRESS.md): the `/deypay-waitlist` page, its `DEYPAY` flag and the temporary local waitlist.
 - Other project briefs and progress logs live in [`docs/`](docs).
 
 ## Contact

@@ -5,7 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
 
-export default function OraviaHeader() {
+/** `deyPayHref` comes from the server (src/lib/features.ts); null hides the DeyPay link. */
+export default function OraviaHeader({ deyPayHref = null }: { deyPayHref?: string | null }) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isExploreOpen, setIsExploreOpen] = useState(false);
@@ -82,6 +83,9 @@ export default function OraviaHeader() {
 
           {/* Desktop Navigation Links */}
           <nav className="hidden xl:flex items-center gap-6">
+            {deyPayHref && (
+              <Link href={deyPayHref} className="text-xs font-medium text-[#666666] transition-colors hover:text-[#111111]">DeyPay</Link>
+            )}
             <Link href="/legitlab-academy" className="text-xs font-medium text-[#666666] hover:text-[#111111]">LegitLab Academy</Link>
             <Link href="/tomorrow" className="text-xs font-medium text-[#666666] transition-colors hover:text-[#111111]">Tomorrow</Link>
             <Link href="/shoutout" className="text-xs font-medium text-[#666666] transition-colors hover:text-[#111111]">ShoutOut</Link>
@@ -205,6 +209,16 @@ export default function OraviaHeader() {
                 </div>
               )}
             </div>
+            {deyPayHref && (
+              <a
+                href={deyPayHref}
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="py-3.5 px-2 flex items-center justify-between text-[#111111] hover:text-black font-semibold text-lg"
+              >
+                <span>DeyPay</span>
+                <ArrowRight className="w-4 h-4 text-[#888888]" />
+              </a>
+            )}
             <a
               href="/legitlab-academy"
               onClick={() => setIsMobileMenuOpen(false)}

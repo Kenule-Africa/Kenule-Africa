@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { Check, ArrowUpRight, ExternalLink } from "lucide-react";
 
-export default function OraviaVenturesSection() {
+export default function OraviaVenturesSection({ deyPayHref = null }: { deyPayHref?: string | null }) {
   const [selectedId, setSelectedId] = useState("venture-legitlab");
 
   const cards = [
@@ -25,7 +25,7 @@ export default function OraviaVenturesSection() {
         "Developer merchant API integrations",
       ],
       btnText: "Join Waitlist",
-      btnHref: "#contact",
+      btnHref: deyPayHref ?? "#contact",
       isExternal: false,
     },
     {

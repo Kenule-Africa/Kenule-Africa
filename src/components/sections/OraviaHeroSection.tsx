@@ -1,13 +1,13 @@
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 
-export default function OraviaHeroSection() {
+export default function OraviaHeroSection({ deyPayHref = null }: { deyPayHref?: string | null }) {
   const initiatives = [
     {
       name: "DeyPay",
       category: "Fintech Rails",
       logo: "/assets/depay.png",
-      href: "#ventures",
+      href: deyPayHref ?? "#ventures",
       isExternal: false,
     },
     {

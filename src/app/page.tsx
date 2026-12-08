@@ -11,8 +11,12 @@ import OraviaCommunitySection from "@/components/sections/OraviaCommunitySection
 import OraviaContactSection from "@/components/sections/OraviaContactSection";
 import OraviaFooter from "@/components/sections/OraviaFooter";
 import TomorrowPromoModal from "@/components/sections/TomorrowPromoModal";
+import { deyPayHref } from "@/lib/features";
 
 export default function Home() {
+  // Resolved on the server; null while DEYPAY is not "enabled", which hides the links.
+  const deyPay = deyPayHref();
+
   return (
     <main className="w-full relative bg-[#FAFAFA] min-h-screen">
       {/* Fixed Technical Grid & 3D Africa Matrix Background */}
@@ -20,21 +24,21 @@ export default function Home() {
       <ThreeShaderCanvas />
 
       {/* Global Navigation */}
-      <OraviaHeader />
+      <OraviaHeader deyPayHref={deyPay} />
       <TomorrowPromoModal />
 
       {/* Content Wrapper */}
       <div className="z-10 flex flex-col w-full relative">
-        <OraviaHeroSection />
+        <OraviaHeroSection deyPayHref={deyPay} />
         <OraviaLifecycleSection />
         <OraviaBentoFeatures />
         <LegitLabIntro />
         <OraviaTestimonialsSection />
         <OraviaPartnersSection />
-        <OraviaVenturesSection />
+        <OraviaVenturesSection deyPayHref={deyPay} />
         <OraviaCommunitySection />
         <OraviaContactSection />
-        <OraviaFooter />
+        <OraviaFooter deyPayHref={deyPay} />
       </div>
     </main>
   );

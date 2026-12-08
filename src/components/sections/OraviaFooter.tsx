@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-export default function OraviaFooter() {
+export default function OraviaFooter({ deyPayHref = null }: { deyPayHref?: string | null }) {
   return (
     <footer className="bg-white py-14 sm:py-20 px-4 sm:px-8 lg:px-0 z-10 relative border-t border-[#EAEAEA]">
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between gap-10 sm:gap-12">
@@ -39,7 +39,7 @@ export default function OraviaFooter() {
             </h4>
             <ul className="space-y-2 text-xs text-[#666666]">
               <li>
-                <a href="#ventures" className="hover:text-[#111111] transition-colors">
+                <a href={deyPayHref ?? "#ventures"} className="hover:text-[#111111] transition-colors">
                   DeyPay Neobank
                 </a>
               </li>
