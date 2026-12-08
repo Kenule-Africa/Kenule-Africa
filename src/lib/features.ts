@@ -16,7 +16,9 @@ export const DEYPAY_PATH = "/deypay-waitlist";
  * Surrounding whitespace and letter case are ignored.
  */
 export function isDeyPayEnabled(): boolean {
-  return process.env.DEYPAY?.trim().toLowerCase() === "enabled";
+  // Tolerates surrounding quotes, as dashboards sometimes store `"enabled"` literally.
+  const value = process.env.DEYPAY?.trim().replace(/^(["'])(.*)\1$/, "$2").trim().toLowerCase();
+  return value === "enabled";
 }
 
 /** The DeyPay page link when the feature is on, otherwise null. */
