@@ -4,7 +4,14 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowDownToLine, ArrowLeft, ArrowRight, ArrowUpDown, ArrowUpRight, Search, ShieldCheck, X } from "lucide-react";
+import type { WaitlistId } from "@backend/validations/waitlist";
 import s from "./admin.module.css";
+
+// Each list shares the same table, API and screens; only the labels differ.
+const LISTS: Record<WaitlistId, { tab: string; eyebrow: string; title: string; accent: string; scope: string }> = {
+  tomorrow: { tab: "TOMORROW", eyebrow: "TOMORROW / WAITLIST", title: "Guest", accent: "list.", scope: "Across all TOMORROW registrations" },
+  deypay: { tab: "DEYPAY", eyebrow: "DEYPAY / WAITLIST", title: "Early", accent: "access.", scope: "Across all DeyPay registrations" },
+};
 
 type Subscriber = { id: string; email: string; event: string; created_at: string };
 type Stats = { total: number; today: number; lastSevenDays: number; mostRecentAt: string | null; timezone: string };
@@ -19,7 +26,8 @@ const dateTime = new Intl.DateTimeFormat("en-NG", {
   timeZone: "Africa/Lagos",
 });
 
-export default function AdminDashboard() {
+export default function AdminDashboard({ initialList = "tomorrow" }: { initialList?: WaitlistId }) {
+  const [list, setList] = useState<WaitlistId>(initialList);
   const [stats, setStats] = useState<Stats | null>(null);
   const [records, setRecords] = useState<SubscriberResponse | null>(null);
   const [searchInput, setSearchInput] = useState("");
@@ -36,7 +44,8 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch("/api/admin/stats", { credentials: "same-origin", cache: "no-store", signal: controller.signal })
+    setStats(null);
+    fetch(`/api/admin/stats?list=${list}`, { credentials: "same-origin", cache: "no-store", signal: controller.signal })
       .then(async (response) => {
         const body = await response.json().catch(() => null);
         if (response.status === 401) return requireSession();
@@ -47,11 +56,11 @@ export default function AdminDashboard() {
         if (reason instanceof Error && reason.name !== "AbortError") setError(reason.message);
       });
     return () => controller.abort();
-  }, [requireSession]);
+  }, [list, requireSession]);
 
   useEffect(() => {
     const controller = new AbortController();
-    const params = new URLSearchParams({ page: String(page), pageSize: "25", sort });
+    const params = new URLSearchParams({ list, page: String(page), pageSize: "25", sort });
     if (search) params.set("search", search);
     setLoading(true);
     setError("");
@@ -73,7 +82,7 @@ export default function AdminDashboard() {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [page, search, sort, requireSession]);
+  }, [list, page, search, sort, requireSession]);
 
   function applySearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -82,10 +91,23 @@ export default function AdminDashboard() {
   }
 
   function exportCsv() {
-    const params = new URLSearchParams({ sort });
+    const params = new URLSearchParams({ list, sort });
     if (search) params.set("search", search);
     window.location.assign(`/api/admin/export?${params.toString()}`);
   }
+
+  function switchList(next: WaitlistId) {
+    if (next === list) return;
+    setList(next);
+    setPage(1);
+    setRecords(null);
+    // Keep the choice in the address bar so a refresh or shared link opens the same list.
+    const url = new URL(window.location.href);
+    url.searchParams.set("list", next);
+    window.history.replaceState(null, "", url);
+  }
+
+  const meta = LISTS[list];
 
   async function signOut() {
     if (signingOut) return;
@@ -106,7 +128,7 @@ export default function AdminDashboard() {
       <header className={s.dashboardHeader}>
         <Link href="/tomorrow" className={s.adminBrand}>
           <Image src="/assets/logo.png" width={34} height={34} alt="" />
-          <span>KENULE AFRICA<small>TOMORROW / ADMIN</small></span>
+          <span>KENULE AFRICA<small>WAITLISTS / ADMIN</small></span>
         </Link>
         <div className={s.dashboardHeaderActions}>
           <span className={s.sessionBadge}><ShieldCheck size={14} aria-hidden="true" /> ADMIN SESSION</span>
@@ -115,14 +137,21 @@ export default function AdminDashboard() {
       </header>
 
       <section className={s.dashboardIntro}>
-        <div><p className={s.adminEyebrow}>TOMORROW / WAITLIST</p><h1>Guest <em>list.</em></h1></div>
+        <div>
+          <div className={s.listSwitch} role="tablist" aria-label="Waitlist">
+            {(Object.keys(LISTS) as WaitlistId[]).map((id) => (
+              <button key={id} type="button" role="tab" aria-selected={id === list} onClick={() => switchList(id)}>{LISTS[id].tab}</button>
+            ))}
+          </div>
+          <p className={s.adminEyebrow}>{meta.eyebrow}</p><h1>{meta.title} <em>{meta.accent}</em></h1>
+        </div>
         <p>Private registration overview<br />All times shown in West Africa Time</p>
       </section>
 
       {error && <div className={s.dashboardAlert} role="alert"><span>{error}</span><button onClick={() => setError("")} type="button" aria-label="Dismiss"><X size={16} /></button></div>}
 
       <section className={s.statGrid} aria-label="Waitlist overview">
-        <article className={s.statCard}><span>TOTAL REGISTERED</span><strong>{stats ? stats.total.toLocaleString("en-NG") : "—"}</strong><small>Across all TOMORROW registrations</small></article>
+        <article className={s.statCard}><span>TOTAL REGISTERED</span><strong>{stats ? stats.total.toLocaleString("en-NG") : "—"}</strong><small>{meta.scope}</small></article>
         <article className={s.statCard}><span>RECEIVED TODAY</span><strong>{stats ? stats.today.toLocaleString("en-NG") : "—"}</strong><small>Since midnight WAT</small></article>
         <article className={s.statCard}><span>LAST 7 DAYS</span><strong>{stats ? stats.lastSevenDays.toLocaleString("en-NG") : "—"}</strong><small>Rolling seven-day window</small></article>
         <article className={s.statCard}><span>MOST RECENT</span><strong className={s.recentDate}>{stats?.mostRecentAt ? dateTime.format(new Date(stats.mostRecentAt)) : stats ? "No entries yet" : "—"}</strong><small>Latest registration received</small></article>

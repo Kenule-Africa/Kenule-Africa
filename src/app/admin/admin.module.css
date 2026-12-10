@@ -108,3 +108,11 @@
 @media(max-width:760px){.loginCard{grid-template-columns:1fr;grid-template-rows:76px minmax(0,1fr)}.loginVisual{padding:0 22px;flex-direction:row;align-items:center;background:#0a0b0d}.loginVisual:before,.loginVisual:after,.visualOverline,.visualTitle,.visualBottom{display:none}.loginVisual .adminBrand img{width:32px;height:32px}.loginPanel{padding:21px 24px 18px}.loginPanelTop{min-height:22px}.loginBody{width:min(100%,420px);padding:20px 0}.loginBody h1{font-size:clamp(48px,12vw,62px);margin-top:13px}.loginDescription{margin-bottom:22px}.loginForm{gap:7px}.loginForm label{margin-top:6px}.loginForm input{height:48px}.passwordToggle{height:46px}.primaryAction{height:50px;margin-top:12px}.loginFoot{padding-top:11px}}
 @media(max-height:680px) and (min-width:761px){.loginVisual,.loginPanel{padding-top:24px;padding-bottom:24px}.loginBody{padding:16px 0}.loginBody h1{font-size:54px;margin:10px 0 7px}.loginDescription{margin-bottom:18px}.loginForm label{margin-top:5px}.loginForm input{height:44px}.passwordToggle{height:42px}.primaryAction{min-height:46px;height:46px;margin-top:8px}.loginFoot{padding-top:9px}}
 @media(max-height:600px) and (max-width:760px){.loginCard{grid-template-rows:60px minmax(0,1fr)}.loginPanel{padding-top:12px;padding-bottom:10px}.loginPanelTop{min-height:18px}.loginBody{padding:10px 0}.loginBody h1{font-size:42px;margin:8px 0 5px}.loginDescription{margin-bottom:12px}.loginForm{gap:4px}.loginForm label{margin-top:3px}.loginForm input{height:40px}.passwordToggle{height:38px}.primaryAction{height:43px;min-height:43px;margin-top:7px}.loginFoot{padding-top:7px}}
+
+/* Waitlist switch (TOMORROW / DeyPay), styled like the existing mono controls. */
+.listSwitch{display:inline-flex;margin-bottom:22px;border:1px solid #c9ced1;background:#fff}
+.listSwitch button{min-height:34px;padding:0 14px;border:0;background:transparent;color:#5f676b;font:600 7px var(--font-mono),monospace;letter-spacing:.13em;cursor:pointer;transition:background .2s ease,color .2s ease}
+.listSwitch button+button{border-left:1px solid #c9ced1}
+.listSwitch button:hover{color:#1b1e20}
+.listSwitch button[aria-selected="true"]{background:#252a2e;color:#fff}
+.listSwitch button:focus-visible{outline:2px solid #252a2e;outline-offset:2px}

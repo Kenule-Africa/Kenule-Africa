@@ -1,6 +1,7 @@
 import { getSupabaseAdminClient } from "@backend/lib/supabase";
 import { jsonError, jsonSuccess } from "@backend/lib/http";
 import { readAdminSession } from "@backend/lib/session";
+import { readAdminList } from "@backend/lib/admin-list";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -12,6 +13,8 @@ export async function GET(request: Request) {
   const pageSize = Number(url.searchParams.get("pageSize") ?? 25);
   const sort = url.searchParams.get("sort") ?? "desc";
   const search = (url.searchParams.get("search") ?? "").trim();
+  const list = readAdminList(url);
+  if (!list) return jsonError("Unknown waitlist.", 400);
 
   if (!Number.isInteger(page) || page < 1 || !Number.isInteger(pageSize) || pageSize < 1 || pageSize > 100) {
     return jsonError("Invalid pagination values.", 400);
@@ -23,6 +26,7 @@ export async function GET(request: Request) {
   let query = getSupabaseAdminClient()
     .from("waitlist_subscribers")
     .select("id, email, event, created_at", { count: "exact" })
+    .eq("event", list)
     .order("created_at", { ascending: sort === "asc" })
     .range(from, from + pageSize - 1);
   if (search) query = query.ilike("email", `%${search.replace(/[\\%_]/g, "\\$&")}%`);
@@ -35,6 +39,6 @@ export async function GET(request: Request) {
   return jsonSuccess({
     subscribers: data ?? [],
     pagination: { page, pageSize, total: count ?? 0, totalPages: Math.ceil((count ?? 0) / pageSize) },
-    filters: { search, sort },
+    filters: { list, search, sort },
   });
 }

@@ -37,6 +37,7 @@ Do not run `npm run build` while `npm run dev` is running: both write to the sam
 | `npm run db:check` | Confirm the server key can reach the waitlist and admin tables |
 | `npm run db:key-check` | Report which kind of Supabase key is configured, without printing it |
 | `npm run db:inspect` | Inspect tables and constraints over a direct PostgreSQL connection |
+| `npm run db:migrate -- <file>.sql` | Apply one migration from `backend/migrations` over `DATABASE_URL` |
 | `npm run admin:seed` | Create the first administrator from `ADMIN_EMAIL` and `ADMIN_PASSWORD` |
 
 ## Environment variables
@@ -60,8 +61,16 @@ None of these may use the `NEXT_PUBLIC_` prefix: they are server-side values (se
 The waitlist and admin system live in Supabase. Apply the migrations in order, either in the Supabase SQL Editor or with `psql`:
 
 ```bash
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f backend/migrations/001_initial_schema.sql -f backend/migrations/002_api_rate_limits.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f backend/migrations/001_initial_schema.sql -f backend/migrations/002_api_rate_limits.sql -f backend/migrations/003_waitlist_lists.sql
 ```
+
+Without `psql`, apply a single migration with the bundled runner (it uses `DATABASE_URL`):
+
+```bash
+npm run db:migrate -- 003_waitlist_lists.sql
+```
+
+Migration 003 lets one table hold several waitlists (TOMORROW and DeyPay): an email is unique per list, not across lists. It is safe to re-run.
 
 Then verify and seed:
 

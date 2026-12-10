@@ -1,21 +1,17 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { ArrowRight, CircleAlert, CircleCheck, HardDrive, Info } from "lucide-react";
+import { ArrowRight, CircleAlert, CircleCheck, Info, LoaderCircle, LockKeyhole } from "lucide-react";
 import st from "./deypay.module.css";
-import { localWaitlistStore, validateEmail, type WaitlistEntry, type WaitlistStore } from "./waitlistStore";
+import { apiWaitlistStore, validateEmail, type WaitlistEntry, type WaitlistStore } from "./waitlistStore";
 
-type Notice =
-  | { tone: "error"; text: string }
-  | { tone: "info"; text: string }
-  | null;
+type Notice = { tone: "error" | "info"; text: string } | null;
 
-/**
- * The waitlist form. It depends only on the WaitlistStore interface, so a future
- * server-backed store can replace `localWaitlistStore` without changing this UI.
- */
-export default function WaitlistForm({ store = localWaitlistStore }: { store?: WaitlistStore }) {
+/** The DeyPay waitlist form. It depends only on the WaitlistStore interface. */
+export default function WaitlistForm({ store = apiWaitlistStore }: { store?: WaitlistStore }) {
   const [email, setEmail] = useState("");
+  const [website, setWebsite] = useState(""); // honeypot: hidden from people, filled by bots
+  const [pending, setPending] = useState(false);
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [notice, setNotice] = useState<Notice>(null);
   const [saved, setSaved] = useState<WaitlistEntry | null>(null);
@@ -27,10 +23,10 @@ export default function WaitlistForm({ store = localWaitlistStore }: { store?: W
   const errorId = `${id}-error`;
   const noteId = `${id}-note`;
 
-  // Restore a registration saved on this device in an earlier visit.
+  // A visitor who joined from this device sees their confirmation on return.
   useEffect(() => {
     const entries = store.list();
-    if (entries && entries.length > 0) {
+    if (entries.length > 0) {
       setSaved(entries[0]);
       setShowForm(false);
     }
@@ -40,8 +36,9 @@ export default function WaitlistForm({ store = localWaitlistStore }: { store?: W
     if (justSaved) confirmation.current?.focus();
   }, [justSaved]);
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (pending) return;
     setNotice(null);
     const problem = validateEmail(email);
     if (problem) {
@@ -49,7 +46,11 @@ export default function WaitlistForm({ store = localWaitlistStore }: { store?: W
       input.current?.focus();
       return;
     }
-    const result = store.register(email);
+
+    setPending(true);
+    const result = await store.register(email, website);
+    setPending(false);
+
     switch (result.status) {
       case "saved":
         setFieldError(null);
@@ -60,17 +61,15 @@ export default function WaitlistForm({ store = localWaitlistStore }: { store?: W
         break;
       case "duplicate":
         setFieldError(null);
-        setNotice({ tone: "info", text: `${result.entry.email} is already on the waitlist on this device. You're all set.` });
+        setNotice({ tone: "info", text: `${result.entry.email} is already on the DeyPay waitlist. You're all set.` });
         break;
       case "invalid":
         setFieldError(result.message);
         input.current?.focus();
         break;
+      case "limited":
       case "unavailable":
-        setNotice({
-          tone: "error",
-          text: "We couldn't save your email on this device. Your browser may be blocking storage, for example in private browsing. Try again in a regular window.",
-        });
+        setNotice({ tone: "error", text: result.message });
         break;
     }
   };
@@ -87,15 +86,10 @@ export default function WaitlistForm({ store = localWaitlistStore }: { store?: W
               {justSaved ? "You're on the list." : "You're already on the list."}
             </h3>
             <p className="mt-1 text-[0.95rem] leading-relaxed break-words text-(--dp-ink-500)">
-              <span className="font-medium text-(--dp-ink)">{saved.email}</span> is saved on this device.
+              We&apos;ll let <span className="font-medium text-(--dp-ink)">{saved.email}</span> know when DeyPay opens.
             </p>
           </div>
         </div>
-        <p className="mt-5 flex gap-2.5 rounded-[14px] bg-(--dp-paper) p-4 text-[0.88rem] leading-relaxed text-(--dp-ink-600)">
-          <HardDrive aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-(--dp-ink-500)" strokeWidth={1.9} />
-          For now your registration is stored only in this browser. It hasn&apos;t been sent to Kenule Africa, and no
-          confirmation email is sent.
-        </p>
         <button
           type="button"
           onClick={() => {
@@ -113,7 +107,7 @@ export default function WaitlistForm({ store = localWaitlistStore }: { store?: W
   }
 
   return (
-    <form noValidate onSubmit={submit} className="text-left" aria-label="Join the DeyPay waitlist">
+    <form noValidate onSubmit={submit} className="text-left" aria-label="Join the DeyPay waitlist" aria-busy={pending}>
       <label htmlFor={`${id}-email`} className="mb-2 block text-[14px] font-medium text-(--dp-ink)">
         Email address
       </label>
@@ -130,22 +124,38 @@ export default function WaitlistForm({ store = localWaitlistStore }: { store?: W
           maxLength={254}
           placeholder="you@example.com"
           value={email}
+          disabled={pending}
           onChange={(event) => {
             setEmail(event.target.value);
             if (fieldError) setFieldError(null);
           }}
           aria-invalid={fieldError ? true : undefined}
           aria-describedby={`${fieldError ? errorId : ""} ${noteId}`.trim()}
-          className={`h-[54px] min-w-0 flex-1 rounded-full border bg-white px-5 text-[16px] text-(--dp-ink) transition-[border-color,box-shadow] outline-none placeholder:text-(--dp-ink-400) hover:border-(--dp-ink-300) focus:border-(--dp-plum) focus:shadow-[0_0_0_4px_var(--dp-plum-100)] ${
+          className={`h-[54px] min-w-0 flex-1 rounded-full border bg-white px-5 text-[16px] text-(--dp-ink) transition-[border-color,box-shadow] outline-none placeholder:text-(--dp-ink-400) hover:border-(--dp-ink-300) focus:border-(--dp-plum) focus:shadow-[0_0_0_4px_var(--dp-plum-100)] disabled:opacity-70 ${
             fieldError ? "border-[#b1213a]" : "border-(--dp-line-strong)"
           }`}
         />
+        {/* Honeypot. Hidden from people and assistive technology; bots that fill it are ignored by the server. */}
+        <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+          <label htmlFor={`${id}-website`}>Leave this field empty</label>
+          <input id={`${id}-website`} name="website" tabIndex={-1} autoComplete="off" value={website} onChange={(event) => setWebsite(event.target.value)} />
+        </div>
         <button
           type="submit"
-          className={`${st.btn} inline-flex h-[54px] shrink-0 items-center justify-center gap-2 rounded-full bg-(--dp-plum) px-7 text-[15px] font-semibold whitespace-nowrap text-white shadow-[0_14px_30px_-14px_rgba(91,26,123,0.8)] hover:bg-(--dp-plum-700)`}
+          disabled={pending}
+          className={`${st.btn} inline-flex h-[54px] shrink-0 items-center justify-center gap-2 rounded-full bg-(--dp-plum) px-7 text-[15px] font-semibold whitespace-nowrap text-white shadow-[0_14px_30px_-14px_rgba(91,26,123,0.8)] hover:bg-(--dp-plum-700) disabled:cursor-wait disabled:opacity-80`}
         >
-          Join the waitlist
-          <ArrowRight aria-hidden="true" className="size-4" />
+          {pending ? (
+            <>
+              Joining
+              <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+            </>
+          ) : (
+            <>
+              Join the waitlist
+              <ArrowRight aria-hidden="true" className="size-4" />
+            </>
+          )}
         </button>
       </div>
 
@@ -174,9 +184,8 @@ export default function WaitlistForm({ store = localWaitlistStore }: { store?: W
       </div>
 
       <p id={noteId} className="mt-4 flex gap-2 pl-1 text-[13px] leading-relaxed text-(--dp-ink-500)">
-        <HardDrive aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" strokeWidth={1.9} />
-        Saved only on this device for now. Your email isn&apos;t sent to Kenule Africa yet, and you won&apos;t receive
-        an email from this form.
+        <LockKeyhole aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" strokeWidth={1.9} />
+        We&apos;ll only use your email to tell you about DeyPay.
       </p>
     </form>
   );

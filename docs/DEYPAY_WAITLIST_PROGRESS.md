@@ -105,13 +105,15 @@ DEYPAY=disabled   # default; also any other value, empty or unset
 
 Read on the server only; trimmed and case-insensitive. The homepage, academy page, sitemap and DeyPay page are statically rendered, so the value is captured at build time: **restart `npm run dev` locally, and rebuild and redeploy in production** (on Vercel, change the variable and redeploy). Environments: local (`.env`) and production (Vercel). When disabled, homepage DeyPay links fall back to `#ventures` and `#contact`.
 
-## Waitlist storage and the backend boundary
+## Waitlist backend (added 2026-12-10)
 
-- Key `localStorage["kenule.deypay.waitlist.v1"]`: a JSON array of `{ email, savedAt }`; emails are trimmed and lower-cased.
-- Duplicates in the same browser get "already on the waitlist on this device". A saved registration shows again after reload, with "Add another email".
-- Unreadable, full or blocked storage shows a clear error; corrupt data is treated as empty. Disabling the feature never touches saved data.
-- The form states the email is saved only on this device, not sent to Kenule Africa, and that no email is sent.
-- **Future backend:** implement `WaitlistStore` (`list()`, `register(email)`) against the real API and pass it as `<WaitlistForm store={...} />`. A network store will need `register` to become async (a small change in `WaitlistForm.submit`, plus a pending state).
+DeyPay signups are stored in Supabase next to the TOMORROW list and managed from the existing admin panel at `/admin`. No new admin panel.
+
+- **Database:** `backend/migrations/003_waitlist_lists.sql` moves uniqueness from `email` to (`event`, `email`), so one person can join both lists, and limits `event` to `tomorrow` or `deypay`. Re-runnable. Apply with `npm run db:migrate -- 003_waitlist_lists.sql` (or paste it into the Supabase SQL Editor). Until it is applied, a DeyPay signup from someone already on the TOMORROW list is reported as a duplicate.
+- **API:** `POST /api/deypay-waitlist` with `{ email }`. Returns 404 unless `DEYPAY=enabled`; requires a same-origin request; JSON only, 4 KB cap; rate limits per list (8 per IP per hour, 3 per email per hour; same limiter table as TOMORROW, separate keys); a hidden `website` honeypot field gets a normal 201 and stores nothing. Responses: 201 created, 409 `DUPLICATE_EMAIL`, 400 invalid, 429 limited, 503 limiter unavailable, 500 failure.
+- **Shared code:** `backend/lib/waitlist-route.ts` runs registration for both lists. `/api/waitlist` (TOMORROW) now uses it with unchanged messages and limits, and gains the server-side honeypot.
+- **Admin:** `/api/admin/stats`, `/subscribers` and `/export` take `?list=tomorrow|deypay` (default `tomorrow`, so existing links keep working; unknown values get 400). The dashboard has a TOMORROW / DEYPAY switch, kept in the URL (`/admin/dashboard?list=deypay`). CSV files are named `deypay-waitlist-YYYY-MM-DD.csv`.
+- **Frontend:** `src/components/deypay/waitlistStore.ts` (`apiWaitlistStore`) posts to the API and remembers on the device that the visitor joined (`localStorage["kenule.deypay.waitlist.v1"]`), so returning visitors see their confirmation. The form shows a pending state, duplicates, rate limits and server errors, and says the email is only used for DeyPay updates.
 
 ## Verification
 

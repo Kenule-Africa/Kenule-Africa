@@ -1,9 +1,11 @@
 import { getSupabaseAdminClient } from "../lib/supabase";
+import type { WaitlistId } from "../validations/waitlist";
 
-export async function registerWaitlistEmail(email: string) {
+/** Adds an email to one waitlist. Uniqueness is per list: (event, email). */
+export async function registerWaitlistEmail(email: string, list: WaitlistId = "tomorrow") {
   const { data, error } = await getSupabaseAdminClient()
     .from("waitlist_subscribers")
-    .insert({ email, event: "tomorrow" })
+    .insert({ email, event: list })
     .select("id, email, event, created_at")
     .single();
 

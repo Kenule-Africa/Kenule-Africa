@@ -10,7 +10,8 @@
     "db:check": "node --env-file=.env backend/scripts/check-supabase.mjs",
     "db:key-check": "node --env-file=.env backend/scripts/check-supabase-key.mjs",
     "db:inspect": "node --env-file=.env backend/scripts/inspect-db.mjs",
-    "admin:seed": "node --env-file=.env backend/scripts/seed-admin.mjs"
+    "admin:seed": "node --env-file=.env backend/scripts/seed-admin.mjs",
+    "db:migrate": "node --env-file=.env backend/scripts/migrate.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",

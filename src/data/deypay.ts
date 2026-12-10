@@ -469,6 +469,6 @@ export const faqs = [
   },
   {
     q: "What does joining the waitlist do?",
-    a: "For now your email is saved only in this browser. It isn't sent to Kenule Africa, and no email is sent.",
+    a: "We save your email securely and let you know when DeyPay opens. We only use it to tell you about DeyPay.",
   },
 ];
